@@ -1,0 +1,26 @@
+# Backend (.NET)
+backend/bin/
+backend/obj/
+backend/uploads/*
+backend/*.user
+backend/.vs/
+
+# Frontend (Angular)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.vscode/
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+.vscode

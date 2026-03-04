@@ -1,0 +1,63 @@
+<div class="container">
+  <header>
+    <h1>檔案管理系統</h1>
+    <div class="user-info">
+      <span>歡迎，{{ username }}</span>
+      <button class="btn-logout" (click)="logout()">登出</button>
+    </div>
+  </header>
+
+  <div class="upload-section">
+    <h2>上傳檔案</h2>
+    <div class="upload-form">
+      <input 
+        type="file" 
+        id="fileInput"
+        (change)="onFileSelected($event)"
+        class="file-input">
+      <button 
+        class="btn-upload" 
+        (click)="onUpload()"
+        [disabled]="!selectedFile">
+        上傳
+      </button>
+    </div>
+    <div class="selected-file" *ngIf="selectedFile">
+      已選擇：{{ selectedFile.name }}
+    </div>
+    <div class="message" *ngIf="uploadMessage" [class.success]="uploadMessage.includes('成功')">
+      {{ uploadMessage }}
+    </div>
+  </div>
+
+  <div class="file-list-section">
+    <h2>檔案清單</h2>
+    <div class="file-list" *ngIf="files.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>檔案名稱</th>
+            <th>大小</th>
+            <th>上傳時間</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let file of files">
+            <td>{{ file.name }}</td>
+            <td>{{ formatFileSize(file.size) }}</td>
+            <td>{{ file.uploadDate | date:'yyyy-MM-dd HH:mm:ss' }}</td>
+            <td>
+              <button class="btn-download" (click)="downloadFile(file.name)">
+                下載
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="no-files" *ngIf="files.length === 0">
+      目前沒有檔案
+    </div>
+  </div>
+</div>
