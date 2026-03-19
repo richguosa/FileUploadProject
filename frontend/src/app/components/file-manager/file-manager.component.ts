@@ -16,6 +16,9 @@ export class FileManagerComponent implements OnInit {
   files: FileInfo[] = [];
   selectedFile: File | null = null;
   uploadMessage = '';
+  downloadMessage = '';
+  downloadMessageType = '';
+  isUploading = false;
   username = '';
 
   constructor(
@@ -40,16 +43,21 @@ export class FileManagerComponent implements OnInit {
       return;
     }
 
+    this.isUploading = true;
+    this.uploadMessage = '上傳中...';
+
     this.fileService.uploadFile(this.selectedFile).subscribe({
       next: (response) => {
-        this.uploadMessage = response.message;
+        this.uploadMessage = response.message || '檔案上傳成功';
         this.selectedFile = null;
+        this.isUploading = false;
         this.loadFiles();
-        
+
         const fileInput = document.getElementById('fileInput') as HTMLInputElement;
         if (fileInput) fileInput.value = '';
       },
       error: (error) => {
+        this.isUploading = false;
         this.uploadMessage = error.error?.message || '上傳失敗';
       }
     });
@@ -66,22 +74,33 @@ export class FileManagerComponent implements OnInit {
     });
   }
 
-  downloadFile(fileName: string): void {
-    this.fileService.downloadFile(fileName).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        link.click();
-        window.URL.revokeObjectURL(url);
+  downloadFile(file: FileInfo): void {
+    this.downloadMessage = '';
+    this.fileService.getPresignedDownloadUrl(file.s3Key).subscribe({
+      next: (res) => {
+        fetch(res.downloadUrl)
+          .then(r => r.blob())
+          .then(blob => {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = file.name;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+          });
       },
       error: (error) => {
         if (error.status === 401) {
           this.authService.logout();
           this.router.navigate(['/login']);
+        } else if (error.status === 404) {
+          this.downloadMessage = error.error?.message || '檔案尚未通過掃描或不存在，請稍後再試';
+          this.downloadMessageType = 'warning';
         } else {
-          this.uploadMessage = '下載失敗：' + (error.error?.message || '檔案不存在');
+          this.downloadMessage = '下載失敗：' + (error.error?.message || '未知錯誤');
+          this.downloadMessageType = 'error';
         }
       }
     });

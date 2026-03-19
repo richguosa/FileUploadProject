@@ -10,28 +10,33 @@
   <div class="upload-section">
     <h2>上傳檔案</h2>
     <div class="upload-form">
-      <input 
-        type="file" 
+      <input
+        type="file"
         id="fileInput"
         (change)="onFileSelected($event)"
         class="file-input">
-      <button 
-        class="btn-upload" 
+      <button
+        class="btn-upload"
         (click)="onUpload()"
-        [disabled]="!selectedFile">
-        上傳
+        [disabled]="!selectedFile || isUploading">
+        {{ isUploading ? '上傳中...' : '上傳' }}
       </button>
     </div>
     <div class="selected-file" *ngIf="selectedFile">
       已選擇：{{ selectedFile.name }}
     </div>
-    <div class="message" *ngIf="uploadMessage" [class.success]="uploadMessage.includes('成功')">
+    <div class="message" *ngIf="uploadMessage"
+         [class.success]="uploadMessage.includes('成功')"
+         [class.warning]="uploadMessage.includes('掃描') || uploadMessage.includes('不存在')">
       {{ uploadMessage }}
     </div>
   </div>
 
   <div class="file-list-section">
     <h2>檔案清單</h2>
+    <div class="message warning" *ngIf="downloadMessage">
+      {{ downloadMessage }}
+    </div>
     <div class="file-list" *ngIf="files.length > 0">
       <table>
         <thead>
@@ -48,7 +53,7 @@
             <td>{{ formatFileSize(file.size) }}</td>
             <td>{{ file.uploadDate | date:'yyyy-MM-dd HH:mm:ss' }}</td>
             <td>
-              <button class="btn-download" (click)="downloadFile(file.name)">
+              <button class="btn-download" (click)="downloadFile(file)">
                 下載
               </button>
             </td>

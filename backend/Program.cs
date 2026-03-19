@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Amazon.S3;
+using Amazon;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +32,17 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+// AWS S3 Client
+var awsRegion = builder.Configuration["AWS:Region"] ?? "ap-northeast-1";
+var awsAccessKey = builder.Configuration["AWS:AccessKey"]!;
+var awsSecretKey = builder.Configuration["AWS:SecretKey"]!;
+builder.Services.AddSingleton<IAmazonS3>(sp =>
+{
+    var config = new AmazonS3Config { RegionEndpoint = RegionEndpoint.GetBySystemName(awsRegion) };
+    var credentials = new Amazon.Runtime.BasicAWSCredentials(awsAccessKey, awsSecretKey);
+    return new AmazonS3Client(credentials, config);
+});
+
 // CORS
 builder.Services.AddCors(options =>
 {
@@ -43,8 +56,8 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Ensure upload directory exists
-var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), 
+// Ensure upload directory exists (keep for backward compatibility)
+var uploadPath = Path.Combine(Directory.GetCurrentDirectory(),
     builder.Configuration["FileStorage:TempFolder"]!);
 Directory.CreateDirectory(uploadPath);
 
