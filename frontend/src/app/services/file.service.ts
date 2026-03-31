@@ -7,7 +7,7 @@ import { FileInfo } from '../models/auth.model';
   providedIn: 'root'
 })
 export class FileService {
-  private apiUrl = 'http://localhost:5000/api/files';
+  private apiUrl = `${(window as any).__env?.apiBaseUrl ?? 'http://localhost:5000'}/api/files`;
 
   constructor(private http: HttpClient) {}
 

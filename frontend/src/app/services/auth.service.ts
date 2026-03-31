@@ -8,7 +8,7 @@ import { LoginRequest, LoginResponse } from '../models/auth.model';
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:5000/api/auth';
+  private apiUrl = `${(window as any).__env?.apiBaseUrl ?? 'http://localhost:5000'}/api/auth`;
   private tokenKey = 'jwt_token';
   private usernameKey = 'username';
   private isAuthenticatedSubject = new BehaviorSubject<boolean>(this.hasToken());

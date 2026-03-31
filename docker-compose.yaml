@@ -1,0 +1,29 @@
+services:
+  backend:
+    image: 814636797925.dkr.ecr.ap-northeast-1.amazonaws.com/hdre/fileupload-backend:latest
+    container_name: fileupload-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      - uploads_data:/app/uploads
+    environment:
+      - ASPNETCORE_URLS=http://+:5000
+      # Override CORS allowed origins for EC2 deployment
+      - Cors__AllowedOrigins__0=http://localhost
+      - Cors__AllowedOrigins__1=http://${EC2_PUBLIC_IP:-localhost}
+
+  frontend:
+    image: 814636797925.dkr.ecr.ap-northeast-1.amazonaws.com/hdre/fileupload-frontend:latest
+    container_name: fileupload-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    environment:
+      # Set to your EC2 public IP or domain, e.g. http://1.2.3.4:5000
+      - API_BASE_URL=http://${EC2_PUBLIC_IP:-localhost}:5000
+    depends_on:
+      - backend
+
+volumes:
+  uploads_data:

@@ -133,6 +133,78 @@ FileUploadProject/
     └── README.md              # Frontend 說明文件
 ```
 
+## 容器化部署（Docker / Amazon ECR / EC2）
+
+### 前置需求
+
+- Docker（本機 build 用）
+- AWS CLI（已設定好具備 ECR push 權限的 credentials）
+
+### 一鍵 Build & Push 到 ECR
+
+```bash
+chmod +x build.sh
+./build.sh
+```
+
+`build.sh` 會依序執行：
+1. ECR 登入（`aws ecr get-login-password`）
+2. Build backend image → `814636797925.dkr.ecr.ap-northeast-1.amazonaws.com/hdre/fileupload-backend:latest`
+3. Build frontend image → `814636797925.dkr.ecr.ap-northeast-1.amazonaws.com/hdre/fileupload-frontend:latest`
+4. Push 兩個 image 到 ECR
+
+### 在 EC2 (Amazon Linux 2023) 上部署
+
+1. 在 EC2 上安裝 Docker 與 Docker Compose：
+
+```bash
+sudo dnf install -y docker
+sudo systemctl enable --now docker
+sudo usermod -aG docker ec2-user
+# 重新登入後安裝 compose plugin
+sudo mkdir -p /usr/local/lib/docker/cli-plugins
+sudo curl -SL https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64 \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+```
+
+2. 設定 AWS credentials 並登入 ECR：
+
+```bash
+aws configure
+aws ecr get-login-password --region ap-northeast-1 | \
+  docker login --username AWS --password-stdin 814636797925.dkr.ecr.ap-northeast-1.amazonaws.com
+```
+
+3. 將 `docker-compose.yaml` 複製到 EC2，設定 EC2 Public IP 後啟動：
+
+```bash
+# 設定你的 EC2 Public IP
+export EC2_PUBLIC_IP=<your-ec2-public-ip>
+
+docker compose pull
+docker compose up -d
+```
+
+4. 開啟瀏覽器訪問 `http://<your-ec2-public-ip>`
+
+### 環境變數說明
+
+| 變數 | 說明 | 預設值 |
+|------|------|--------|
+| `EC2_PUBLIC_IP` | EC2 的 Public IP 或 Domain | `localhost` |
+| `API_BASE_URL` | Frontend 呼叫 Backend 的 URL | `http://localhost:5000` |
+
+> 注意：EC2 Security Group 需開放 port 80（frontend）與 5000（backend API）。
+
+### 專案 Dockerfile 說明
+
+- `backend/Dockerfile`：.NET 10 multi-stage build，最終 image 使用 `aspnet:10.0` runtime
+- `frontend/Dockerfile`：Node 20 multi-stage build Angular，最終 image 使用 `nginx:alpine` 提供靜態檔案服務
+- `frontend/docker-entrypoint.sh`：容器啟動時動態注入 `API_BASE_URL` 環境變數至 `env.js`
+
+---
+
 ## 快速開始
 
 ### 前置需求
