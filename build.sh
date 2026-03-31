@@ -12,11 +12,11 @@ echo "==> Logging in to Amazon ECR..."
 aws ecr get-login-password --region ${AWS_REGION} | \
   docker login --username AWS --password-stdin ${ECR_REGISTRY}
 
-echo "==> Building backend image..."
-docker build -t ${BACKEND_REPO}:${TAG} ./backend
+echo "==> Building backend image (linux/amd64)..."
+docker build --platform linux/amd64 -t ${BACKEND_REPO}:${TAG} ./backend
 
-echo "==> Building frontend image..."
-docker build -t ${FRONTEND_REPO}:${TAG} ./frontend
+echo "==> Building frontend image (linux/amd64)..."
+docker build --platform linux/amd64 -t ${FRONTEND_REPO}:${TAG} ./frontend
 
 echo "==> Pushing backend image to ECR..."
 docker push ${BACKEND_REPO}:${TAG}
